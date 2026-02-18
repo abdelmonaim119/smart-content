@@ -1,0 +1,713 @@
+{
+  "id": "xucyCDwuXtjBAt6p",
+  "name": "Smart Content Calendar Orchestration Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTROL_PANEL",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Get row(s) in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1136,
+        416
+      ],
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "LOGS",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now.toISO() }}",
+            "email_id": "={{ $json['Sr No'] || $json['Pillar Name'] || '' }}",
+            "agent_type": "pillar_agent",
+            "node_name": "Append row in sheet",
+            "status": "success",
+            "message": "={{ JSON.stringify($json) }}"
+          },
+          "schema": [
+            {
+              "id": "timestamp",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "timestamp",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email_id",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "email_id",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "agent_type",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "agent_type",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node_name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "node_name",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "status",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "message",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append row in sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1968,
+        416
+      ],
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append row in sheet6",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2896,
+        416
+      ],
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "version": 3,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "811ebd09-8ccb-460a-8f73-77f2e5291aab",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "leftValue": "={{ $json.Format }}",
+                    "rightValue": "Video"
+                  }
+                ]
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "version": 3,
+                  "leftValue": "",
+                  "caseSensitive": true,
+                  "typeValidation": "strict"
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "f48fef92-01ed-4518-a669-6731d5dd09bd",
+                    "operator": {
+                      "type": "string",
+                      "operation": "notEquals"
+                    },
+                    "leftValue": "={{ $json.Format }}",
+                    "rightValue": "Video"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Switch By Format",
+      "type": "n8n-nodes-base.switch",
+      "position": [
+        3104,
+        416
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append row in sheet7",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        4112,
+        448
+      ],
+      "typeVersion": 4.7,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Loop Over Items",
+      "type": "n8n-nodes-base.splitInBatches",
+      "position": [
+        3344,
+        432
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {},
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        4320,
+        448
+      ],
+      "webhookId": "94f31e73-e858-4f73-bf17-0903d1c79c32",
+      "typeVersion": 1.1
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://models.github.ai/inference/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are a social content strategist. Return strict JSON only.\" },\n    { \"role\": \"user\", \"content\": \"Use this CONTROL_PANEL row: \" + JSON.stringify($json) + \"\\nGenerate exactly 3 content pillars. Return JSON {\\\"contentPillars\\\":[{\\\"pillar_name\\\":\\\"...\\\",\\\"description\\\":\\\"...\\\",\\\"pillar_type\\\":\\\"Educational|Promotional|Thought Leadership|Engagement\\\",\\\"Weight (%)\\\": number,\\\"CTA Allowed\\\":\\\"Yes|Soft|No\\\",\\\"platform\\\":\\\"LinkedIn|Instagram\\\"}]}\" }\n  ],\n  \"model\": \"meta/Llama-3.3-70B-Instruct\",\n  \"temperature\": 0.25,\n  \"max_tokens\": 900,\n  \"top_p\": 0.9\n} }}",
+        "options": {
+          "timeout": 120000,
+          "batchSize": 1,
+          "batchInterval": 2500,
+          "ignoreResponseCode": true
+        }
+      },
+      "name": "Message a model",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1360,
+        416
+      ],
+      "typeVersion": 4.3,
+      "onError": "continueRegularOutput",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://models.github.ai/inference/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are a short-form social copywriter. Return strict JSON only.\" },\n    { \"role\": \"user\", \"content\": \"Calendar entry: \" + JSON.stringify($json) + \"\\nReturn JSON {\\\"Sr No\\\": number, \\\"Hook (Option 1)\\\":\\\"...\\\",\\\"Hook (Option 2)\\\":\\\"...\\\",\\\"Main Content\\\":\\\"...\\\",\\\"CTA\\\":\\\"...\\\",\\\"Hashtags\\\":\\\"#tag1 #tag2\\\",\\\"Platform Variant\\\":\\\"...\\\"}\" }\n  ],\n  \"model\": \"meta/Llama-3.3-70B-Instruct\",\n  \"temperature\": 0.25,\n  \"max_tokens\": 900,\n  \"top_p\": 0.9\n} }}",
+        "options": {
+          "timeout": 120000,
+          "batchSize": 1,
+          "batchInterval": 2500,
+          "ignoreResponseCode": true
+        }
+      },
+      "name": "Message a model6",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        3568,
+        448
+      ],
+      "typeVersion": 4.3,
+      "onError": "continueRegularOutput",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const extractRaw = (j) => j.text || j.response || j.output || j.answer || j.completion || j.data?.text || j.data?.output || j.message?.content || j.output_text || j.choices?.[0]?.message?.content || j.body?.choices?.[0]?.message?.content || j.data?.[0]?.message?.content || '';\nconst parseJson = (raw) => {\n  const t = String(raw || '').trim();\n  if (!t) return null;\n  try { return JSON.parse(t); } catch (e) {}\n  const m = t.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }\n  return null;\n};\n\nconst j = (items[0] && items[0].json) || {};\nconst base = $('Pick Pending Control Row').item.json || {};\nconst parsed = parseJson(extractRaw(j)) || {};\nconst platform = base.Platform || base.platform || 'LinkedIn';\nlet pillars = Array.isArray(parsed.contentPillars) ? parsed.contentPillars : [];\nif (!pillars.length) {\n  pillars = [\n    { pillar_name: 'Customer Education', description: 'Teach one practical tactic weekly', pillar_type: 'Educational', 'Weight (%)': 60, 'CTA Allowed': 'Soft', platform },\n    { pillar_name: 'Offer Spotlight', description: 'Highlight a current offer with value context', pillar_type: 'Promotional', 'Weight (%)': 25, 'CTA Allowed': 'Yes', platform },\n    { pillar_name: 'Trust Signals', description: 'Share proof and customer outcomes', pillar_type: 'Thought Leadership', 'Weight (%)': 15, 'CTA Allowed': 'Soft', platform }\n  ];\n}\nreturn pillars.slice(0,3).map((p, idx) => ({ json: {\n  client_id: base.client_id || 'smart_client',\n  month: base.month || new Date().toISOString().slice(0,7),\n  platform: p.platform || platform,\n  pillar_name: p.pillar_name || ('Pillar ' + (idx + 1)),\n  description: p.description || '',\n  pillar_type: p.pillar_type || 'Educational',\n  weight: p['Weight (%)'] ?? 33,\n  cta_allowed: p['CTA Allowed'] || 'Soft'\n}}));"
+      },
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1712,
+        416
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "const extractRaw = (j) => j.text || j.response || j.output || j.answer || j.completion || j.data?.text || j.data?.output || j.message?.content || j.output_text || j.choices?.[0]?.message?.content || j.body?.choices?.[0]?.message?.content || j.data?.[0]?.message?.content || '';\nconst parseJson = (raw) => {\n  const t = String(raw || '').trim();\n  if (!t) return null;\n  try { return JSON.parse(t); } catch (e) {}\n  const m = t.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }\n  return null;\n};\n\nconst j = (items[0] && items[0].json) || {};\nconst parsed = parseJson(extractRaw(j)) || {};\nconst original = $('Loop Over Items').item.json || {};\nconst now = new Date().toISOString();\nreturn [{ json: {\n  email_id: original.email_id || ('smart_' + Date.now().toString() + '_' + Math.random().toString(36).slice(2,8)),\n  client_id: original.client_id || 'smart_client',\n  month: original.month || now.slice(0,7),\n  created_at: original.created_at || now,\n  updated_at: now,\n  send_date: original.send_date || original.Date || now.slice(0,10),\n  campaign_type: original.campaign_type || String(original.Format || 'Text Post').toLowerCase(),\n  campaign_angle: original.campaign_angle || original['Hook Angle'] || '',\n  promotion: original.promotion || original['Pillar ID'] || '',\n  calendar_status: 'generated',\n  objective: original.objective || original['Post Intent'] || '',\n  target_segment: original.target_segment || 'social_audience',\n  key_message: original.key_message || original['Post Intent'] || '',\n  offer_structure: original.offer_structure || original['CTA Type'] || 'Soft',\n  proof_points: original.proof_points || '',\n  constraints: original.constraints || 'Keep concise and platform-native',\n  brief_status: 'generated',\n  subject_line: parsed['Hook (Option 1)'] || parsed.subject_line || 'Quick win your audience can apply today',\n  preview_text: parsed['Hook (Option 2)'] || parsed.preview_text || 'One practical framework in under 60 seconds.',\n  body_opening: parsed['Hook (Option 1)'] || 'Start here:',\n  body_main: parsed['Main Content'] || parsed.body_main || 'Educational post content generated.',\n  body_close: parsed['Platform Variant'] || parsed.body_close || 'Universal - no changes needed',\n  cta: parsed['CTA'] || parsed.cta || '',\n  copy_status: 'generated',\n  regen_section: '',\n  regen_status: '',\n  execution_status: 'idle',\n  error_message: '',\n  locked: 'FALSE'\n}}];"
+      },
+      "name": "Code in JavaScript6",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        3920,
+        448
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://models.github.ai/inference/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You convert one content pillar into one publishable calendar entry. Return strict JSON only.\" },\n    { \"role\": \"user\", \"content\": \"Pillar input: \" + JSON.stringify($json) + \"\\nReturn JSON {\\\"contentCalendar\\\":[{\\\"srNo\\\":1,\\\"date\\\":\\\"YYYY-MM-DD\\\",\\\"platform\\\":\\\"LinkedIn|Instagram\\\",\\\"pillarID\\\":\\\"...\\\",\\\"format\\\":\\\"Text Post|Carousel|Video\\\",\\\"postIntent\\\":\\\"...\\\",\\\"hookAngle\\\":\\\"...\\\",\\\"ctaType\\\":\\\"Soft|Hard|None\\\",\\\"status\\\":\\\"Pending\\\"}]}\" }\n  ],\n  \"model\": \"meta/Llama-3.3-70B-Instruct\",\n  \"temperature\": 0.25,\n  \"max_tokens\": 900,\n  \"top_p\": 0.9\n} }}",
+        "options": {
+          "timeout": 120000,
+          "batchSize": 1,
+          "batchInterval": 2500,
+          "ignoreResponseCode": true
+        }
+      },
+      "name": "Message a model7",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2272,
+        416
+      ],
+      "typeVersion": 4.3,
+      "onError": "continueRegularOutput",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const extractRaw = (j) => j.text || j.response || j.output || j.answer || j.completion || j.data?.text || j.data?.output || j.message?.content || j.output_text || j.choices?.[0]?.message?.content || j.body?.choices?.[0]?.message?.content || j.data?.[0]?.message?.content || '';\nconst parseJson = (raw) => {\n  const t = String(raw || '').trim();\n  if (!t) return null;\n  try { return JSON.parse(t); } catch (e) {}\n  const m = t.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }\n  return null;\n};\n\nconst j = (items[0] && items[0].json) || {};\nconst pillar = $('Code in JavaScript').item.json || {};\nconst parsed = parseJson(extractRaw(j)) || {};\nlet rows = Array.isArray(parsed.contentCalendar) ? parsed.contentCalendar : [];\nif (!rows.length) {\n  rows = [{ srNo: 1, date: new Date().toISOString().slice(0,10), platform: pillar.platform || 'LinkedIn', pillarID: pillar.pillar_name || 'Customer Education', format: 'Text Post', postIntent: pillar.description || 'Share one tactical insight', hookAngle: 'Contrarian insight', ctaType: 'Soft', status: 'Pending' }];\n}\nconst now = new Date().toISOString();\nreturn rows.slice(0,1).map((entry, i) => ({ json: {\n  email_id: 'smart_' + Date.now().toString() + '_' + Math.random().toString(36).slice(2,8),\n  client_id: pillar.client_id || 'smart_client',\n  month: pillar.month || now.slice(0,7),\n  created_at: now,\n  updated_at: now,\n  send_date: entry.date || now.slice(0,10),\n  campaign_type: String(entry.format || 'Text Post').toLowerCase(),\n  campaign_angle: entry.hookAngle || 'Educational',\n  promotion: entry.pillarID || pillar.pillar_name || '',\n  calendar_status: 'generated',\n  objective: entry.postIntent || pillar.description || '',\n  target_segment: 'social_audience',\n  key_message: pillar.description || '',\n  offer_structure: entry.ctaType || pillar.cta_allowed || 'Soft',\n  proof_points: '',\n  constraints: 'Keep concise and platform-native',\n  brief_status: 'generated',\n  subject_line: '',\n  preview_text: '',\n  body_opening: '',\n  body_main: '',\n  body_close: '',\n  cta: '',\n  copy_status: (entry.format === 'Video' ? 'locked' : 'pending'),\n  regen_section: '',\n  regen_status: '',\n  execution_status: 'idle',\n  error_message: '',\n  locked: 'FALSE',\n  'Sr No': entry.srNo || i + 1,\n  Date: entry.date || now.slice(0,10),\n  Platform: entry.platform || pillar.platform || 'LinkedIn',\n  'Pillar ID': entry.pillarID || pillar.pillar_name || '',\n  Format: entry.format || 'Text Post',\n  'Post Intent': entry.postIntent || pillar.description || '',\n  'Hook Angle': entry.hookAngle || 'Question-based',\n  'CTA Type': entry.ctaType || pillar.cta_allowed || 'Soft',\n  Status: entry.status || 'Pending'\n}}));"
+      },
+      "name": "Code in JavaScript7",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        2624,
+        416
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "content": "## Smart Content Calendar Orchestration\nPurpose: generate practical, usable content rows with minimal API usage.\n\nDesign choices:\n- Process only one pending CONTROL_PANEL row per run.\n- Generate 3 pillars max, then 1 calendar row per pillar.\n- Generate copy only for non-video formats.",
+        "height": 640,
+        "width": 832
+      },
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        48,
+        96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Step 1: Select One Pending Control Row\n- Read CONTROL_PANEL then select the first row where `action=generate_calendar` and `status=pending`.\n- Prevents mass API calls and sheet spam.",
+        "height": 640,
+        "width": 1264,
+        "color": 7
+      },
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        896,
+        96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Step 2: Pillars and Calendar Rows\n- AI call #1 generates structured pillars.\n- AI call #2 converts each pillar to one dated content entry.\n- Video entries are stored directly in CONTENT_CALENDAR.",
+        "height": 640,
+        "width": 1104,
+        "color": 7
+      },
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        2176,
+        96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Step 3: Copy Generation for Non-Video\n- Split non-video entries one-by-one.\n- AI call #3 generates hooks, body, CTA, hashtags.\n- Final rows are appended to CONTENT_CALENDAR with `copy_status=generated`.",
+        "height": 640,
+        "width": 1216,
+        "color": 7
+      },
+      "name": "Sticky Note7",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        3296,
+        96
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        928,
+        624
+      ]
+    },
+    {
+      "name": "Pick Pending Control Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1616,
+        928
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all();\nconst hit = rows.find((i) => String(i.json.action || '').toLowerCase() === 'generate_calendar' && String(i.json.status || '').toLowerCase() === 'pending');\nreturn hit ? [hit] : [];"
+      }
+    },
+    {
+      "name": "Sticky Note8",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4480,
+        96
+      ],
+      "parameters": {
+        "content": "## Output & Efficiency\n- Writes only useful rows to CONTENT_CALENDAR.\n- Logs kept minimal in LOGS.\n- If model fails, fallback content still produces usable rows.",
+        "height": 160,
+        "width": 360,
+        "color": 6
+      }
+    }
+  ],
+  "connections": {
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Message a model6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model6": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model7": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch By Format": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Message a model7",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": []
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "Switch By Format",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Pick Pending Control Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet6": {
+      "main": []
+    },
+    "Append row in sheet7": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick Pending Control Row": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "tags": [],
+  "active": false,
+  "isArchived": false
+}

@@ -1,0 +1,2476 @@
+{
+  "id": "9QfJWAsRmifYGdZy",
+  "name": "AI Email Production - Pro Sheet",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyHour"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 773448382,
+          "mode": "list",
+          "cachedResultName": "CONTROL_PANEL",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit#gid=773448382"
+        },
+        "includeInOutput": "both",
+        "options": {}
+      },
+      "name": "Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2384,
+        128
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "PSBwd3hVKabROIKx",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 773448382,
+          "mode": "list",
+          "cachedResultName": "CONTROL_PANEL",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit#gid=773448382"
+        },
+        "options": {}
+      },
+      "name": "Read CONTROL_PANEL",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2160,
+        -416
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.action }}",
+              "operation": "equal",
+              "value2": "generate_calendar"
+            },
+            {
+              "value1": "={{ $json.status }}",
+              "operation": "equal",
+              "value2": "pending"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "If Agent1 Ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1936,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "client_id",
+              "type": "string",
+              "value": "={{ $json.client_id }}"
+            },
+            {
+              "name": "month",
+              "type": "string",
+              "value": "={{ $json.month }}"
+            },
+            {
+              "name": "action",
+              "type": "string",
+              "value": "={{ $json.action }}"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "value": "={{ $json.status }}"
+            },
+            {
+              "name": "execution_at",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Agent1 Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1728,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://models.github.ai/inference/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are an email calendar planner for ecommerce brands. Return strict JSON only with no markdown.\" },\n    { \"role\": \"user\", \"content\": \"Create exactly 4 campaign entries for this client and month. Input: \" + JSON.stringify($json) + \"\\nReturn JSON exactly like: {\\\"campaigns\\\":[{\\\"send_date\\\":\\\"YYYY-MM-DD\\\",\\\"campaign_type\\\":\\\"promo|nurture|announcement|newsletter\\\",\\\"campaign_angle\\\":\\\"...\\\",\\\"promotion\\\":\\\"...\\\"}]}\" }\n  ],\n  \"model\": \"meta/Llama-3.3-70B-Instruct\",\n  \"temperature\": 0.25,\n  \"max_tokens\": 900,\n  \"top_p\": 0.9\n} }}",
+        "options": {
+          "timeout": 120000,
+          "batchSize": 1,
+          "batchInterval": 2500,
+          "ignoreResponseCode": true
+        }
+      },
+      "name": "LLM Agent1 Calendar",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1504,
+        -416
+      ],
+      "onError": "continueRegularOutput",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const extractRaw = (j) => j.text || j.response || j.output || j.answer || j.completion || j.data?.text || j.data?.output || j.message?.content || j.output_text || j.choices?.[0]?.message?.content || j.body?.choices?.[0]?.message?.content || j.data?.[0]?.message?.content || '';\nconst parseJson = (raw) => {\n  const t = String(raw || '').trim();\n  if (!t) return null;\n  try { return JSON.parse(t); } catch (e) {}\n  const m = t.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }\n  return null;\n};\n\nconst ctxItems = $('Map Agent1 Context').all();\nconst items = $input.all();\nconst out = [];\nfor (let i = 0; i < items.length; i++) {\n  const j = items[i].json || {};\n  const ctx = (ctxItems[i] && ctxItems[i].json) || (ctxItems[0] && ctxItems[0].json) || {};\n  const parsed = parseJson(extractRaw(j)) || {};\n  let campaigns = Array.isArray(parsed.campaigns) ? parsed.campaigns : [];\n  if (!campaigns.length) {\n    const month = String(ctx.month || new Date().toISOString().slice(0, 7));\n    campaigns = [\n      { send_date: month + '-05', campaign_type: 'newsletter', campaign_angle: 'monthly-value-roundup', promotion: 'none' },\n      { send_date: month + '-12', campaign_type: 'promo', campaign_angle: 'limited-time-offer', promotion: '10% OFF' },\n      { send_date: month + '-19', campaign_type: 'nurture', campaign_angle: 'customer-proof', promotion: 'none' },\n      { send_date: month + '-26', campaign_type: 'announcement', campaign_angle: 'new-arrivals', promotion: 'free shipping' }\n    ];\n  }\n  const now = new Date().toISOString();\n  for (const c of campaigns.slice(0, 4)) {\n    out.push({ json: {\n      email_id: Date.now().toString() + '_' + Math.random().toString(36).slice(2, 10),\n      client_id: ctx.client_id || '',\n      month: ctx.month || '',\n      created_at: now,\n      updated_at: now,\n      send_date: c.send_date || '',\n      campaign_type: c.campaign_type || 'newsletter',\n      campaign_angle: c.campaign_angle || 'value-education',\n      promotion: c.promotion || 'none',\n      calendar_status: 'generated',\n      brief_status: 'pending',\n      copy_status: 'pending',\n      regen_section: '',\n      regen_status: '',\n      execution_status: 'idle',\n      error_message: '',\n      locked: 'FALSE'\n    }});\n  }\n}\nreturn out;"
+      },
+      "name": "Parse Agent1 Calendar",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1280,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.email_id }}"
+            },
+            {
+              "name": "client_id",
+              "type": "string",
+              "value": "={{ $json.client_id }}"
+            },
+            {
+              "name": "month",
+              "type": "string",
+              "value": "={{ $json.month }}"
+            },
+            {
+              "name": "created_at",
+              "type": "string",
+              "value": "={{ $json.created_at }}"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "value": "={{ $json.updated_at }}"
+            },
+            {
+              "name": "send_date",
+              "type": "string",
+              "value": "={{ $json.send_date }}"
+            },
+            {
+              "name": "campaign_type",
+              "type": "string",
+              "value": "={{ $json.campaign_type }}"
+            },
+            {
+              "name": "campaign_angle",
+              "type": "string",
+              "value": "={{ $json.campaign_angle }}"
+            },
+            {
+              "name": "promotion",
+              "type": "string",
+              "value": "={{ $json.promotion }}"
+            },
+            {
+              "name": "calendar_status",
+              "type": "string",
+              "value": "generated"
+            },
+            {
+              "name": "objective",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "target_segment",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "key_message",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "offer_structure",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "proof_points",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "constraints",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "brief_status",
+              "type": "string",
+              "value": "pending"
+            },
+            {
+              "name": "subject_line",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "preview_text",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "body_opening",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "body_main",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "body_close",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "cta",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "copy_status",
+              "type": "string",
+              "value": "pending"
+            },
+            {
+              "name": "regen_section",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "regen_status",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "execution_status",
+              "type": "string",
+              "value": "idle"
+            },
+            {
+              "name": "error_message",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "name": "locked",
+              "type": "string",
+              "value": "FALSE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Calendar Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1056,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append Calendar Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -848,
+        -416
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.email_id }}"
+            },
+            {
+              "name": "agent_type",
+              "type": "string",
+              "value": "agent_1_calendar"
+            },
+            {
+              "name": "node_name",
+              "type": "string",
+              "value": "Append Calendar Rows"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Calendar row appended"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Agent1 Log Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -624,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "LOGS",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append LOGS Agent1",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -400,
+        -416
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "client_id",
+              "type": "string",
+              "value": "={{ $('Map Agent1 Context').item.json.client_id }}"
+            },
+            {
+              "name": "action",
+              "type": "string",
+              "value": "generate_calendar"
+            },
+            {
+              "name": "month",
+              "type": "string",
+              "value": "={{ $('Map Agent1 Context').item.json.month }}"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "value": "running"
+            },
+            {
+              "name": "last_run_at",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "error_message",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map CONTROL Running",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1504,
+        -624
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 773448382,
+          "mode": "list",
+          "cachedResultName": "CONTROL_PANEL",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit#gid=773448382"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append CONTROL Running",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1280,
+        -624
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "client_id",
+              "type": "string",
+              "value": "={{ $('Map Agent1 Context').item.json.client_id }}"
+            },
+            {
+              "name": "action",
+              "type": "string",
+              "value": "generate_calendar"
+            },
+            {
+              "name": "month",
+              "type": "string",
+              "value": "={{ $('Map Agent1 Context').item.json.month }}"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "value": "completed"
+            },
+            {
+              "name": "last_run_at",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "error_message",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map CONTROL Completed",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1280,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 773448382,
+          "mode": "list",
+          "cachedResultName": "CONTROL_PANEL",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit#gid=773448382"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append CONTROL Completed",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        -256
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Read CONTENT For Brief",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2160,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.brief_status }}",
+              "operation": "equal",
+              "value2": "pending"
+            },
+            {
+              "value1": "={{ $json.calendar_status }}",
+              "operation": "equal",
+              "value2": "generated"
+            },
+            {
+              "value1": "={{ $json.locked }}",
+              "operation": "equal",
+              "value2": "FALSE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "If Agent2 Ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1936,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.email_id }}"
+            },
+            {
+              "name": "client_id",
+              "type": "string",
+              "value": "={{ $json.client_id }}"
+            },
+            {
+              "name": "month",
+              "type": "string",
+              "value": "={{ $json.month }}"
+            },
+            {
+              "name": "created_at",
+              "type": "string",
+              "value": "={{ $json.created_at }}"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "value": "={{ $json.updated_at }}"
+            },
+            {
+              "name": "send_date",
+              "type": "string",
+              "value": "={{ $json.send_date }}"
+            },
+            {
+              "name": "campaign_type",
+              "type": "string",
+              "value": "={{ $json.campaign_type }}"
+            },
+            {
+              "name": "campaign_angle",
+              "type": "string",
+              "value": "={{ $json.campaign_angle }}"
+            },
+            {
+              "name": "promotion",
+              "type": "string",
+              "value": "={{ $json.promotion }}"
+            },
+            {
+              "name": "calendar_status",
+              "type": "string",
+              "value": "={{ $json.calendar_status }}"
+            },
+            {
+              "name": "brief_status",
+              "type": "string",
+              "value": "={{ $json.brief_status }}"
+            },
+            {
+              "name": "copy_status",
+              "type": "string",
+              "value": "={{ $json.copy_status }}"
+            },
+            {
+              "name": "locked",
+              "type": "string",
+              "value": "={{ $json.locked }}"
+            },
+            {
+              "name": "execution_status",
+              "type": "string",
+              "value": "running"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Agent2 Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1728,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://models.github.ai/inference/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are an email marketing strategist. Return strict JSON only.\" },\n    { \"role\": \"user\", \"content\": \"Generate a campaign brief using this input: \" + JSON.stringify($json) + \"\\nReturn JSON: {\\\"objective\\\":\\\"...\\\",\\\"target_segment\\\":\\\"...\\\",\\\"key_message\\\":\\\"...\\\",\\\"offer_structure\\\":\\\"...\\\",\\\"proof_points\\\":\\\"...\\\",\\\"constraints\\\":\\\"...\\\"}\" }\n  ],\n  \"model\": \"meta/Llama-3.3-70B-Instruct\",\n  \"temperature\": 0.25,\n  \"max_tokens\": 900,\n  \"top_p\": 0.9\n} }}",
+        "options": {
+          "timeout": 120000,
+          "batchSize": 1,
+          "batchInterval": 2500,
+          "ignoreResponseCode": true
+        }
+      },
+      "name": "LLM Agent2 Brief",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1504,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const extractRaw = (j) => j.text || j.response || j.output || j.answer || j.completion || j.data?.text || j.data?.output || j.message?.content || j.output_text || j.choices?.[0]?.message?.content || j.body?.choices?.[0]?.message?.content || j.data?.[0]?.message?.content || '';\nconst parseJson = (raw) => {\n  const t = String(raw || '').trim();\n  if (!t) return null;\n  try { return JSON.parse(t); } catch (e) {}\n  const m = t.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }\n  return null;\n};\n\nconst ctx = $('Map Agent2 Context').item.json;\nconst parsed = parseJson(extractRaw($json)) || {};\nconst apiError = $json?.error?.message || $json?.message || $json?.body?.error?.message || '';\nreturn {\n  json: {\n    email_id: ctx.email_id || '',\n    client_id: ctx.client_id || '',\n    month: ctx.month || '',\n    created_at: ctx.created_at || '',\n    updated_at: new Date().toISOString(),\n    send_date: ctx.send_date || '',\n    campaign_type: ctx.campaign_type || '',\n    campaign_angle: ctx.campaign_angle || '',\n    promotion: ctx.promotion || '',\n    calendar_status: ctx.calendar_status || 'generated',\n    objective: parsed.objective || 'Drive qualified clicks and first purchase intent',\n    target_segment: parsed.target_segment || 'new_subscribers',\n    key_message: parsed.key_message || ('Why ' + (ctx.campaign_angle || 'this offer') + ' matters now'),\n    offer_structure: parsed.offer_structure || (ctx.promotion ? ('Primary offer: ' + ctx.promotion) : 'Value-first educational offer'),\n    proof_points: parsed.proof_points || 'Customer outcomes, product quality, and social proof',\n    constraints: parsed.constraints || 'Clear language, no hype, one CTA',\n    brief_status: 'generated',\n    subject_line: '',\n    preview_text: '',\n    body_opening: '',\n    body_main: '',\n    body_close: '',\n    cta: '',\n    copy_status: ctx.copy_status || 'pending',\n    regen_section: '',\n    regen_status: '',\n    execution_status: apiError ? 'failed' : 'idle',\n    error_message: apiError,\n    locked: ctx.locked || 'FALSE'\n  }\n};"
+      },
+      "name": "Parse Agent2 Brief",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append Brief Snapshot",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.email_id }}"
+            },
+            {
+              "name": "agent_type",
+              "type": "string",
+              "value": "agent_2_brief"
+            },
+            {
+              "name": "node_name",
+              "type": "string",
+              "value": "Append Brief Snapshot"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Brief generated and appended"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Agent2 Log Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -848,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "LOGS",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append LOGS Agent2",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -624,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Read CONTENT For Copy",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2160,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.brief_status }}",
+              "operation": "equal",
+              "value2": "approved"
+            },
+            {
+              "value1": "={{ $json.copy_status }}",
+              "operation": "equal",
+              "value2": "pending"
+            },
+            {
+              "value1": "={{ $json.locked }}",
+              "operation": "equal",
+              "value2": "FALSE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "If Agent3 Ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1936,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.email_id }}"
+            },
+            {
+              "name": "client_id",
+              "type": "string",
+              "value": "={{ $json.client_id }}"
+            },
+            {
+              "name": "month",
+              "type": "string",
+              "value": "={{ $json.month }}"
+            },
+            {
+              "name": "created_at",
+              "type": "string",
+              "value": "={{ $json.created_at }}"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "value": "={{ $json.updated_at }}"
+            },
+            {
+              "name": "send_date",
+              "type": "string",
+              "value": "={{ $json.send_date }}"
+            },
+            {
+              "name": "campaign_type",
+              "type": "string",
+              "value": "={{ $json.campaign_type }}"
+            },
+            {
+              "name": "campaign_angle",
+              "type": "string",
+              "value": "={{ $json.campaign_angle }}"
+            },
+            {
+              "name": "promotion",
+              "type": "string",
+              "value": "={{ $json.promotion }}"
+            },
+            {
+              "name": "calendar_status",
+              "type": "string",
+              "value": "={{ $json.calendar_status }}"
+            },
+            {
+              "name": "objective",
+              "type": "string",
+              "value": "={{ $json.objective }}"
+            },
+            {
+              "name": "target_segment",
+              "type": "string",
+              "value": "={{ $json.target_segment }}"
+            },
+            {
+              "name": "key_message",
+              "type": "string",
+              "value": "={{ $json.key_message }}"
+            },
+            {
+              "name": "offer_structure",
+              "type": "string",
+              "value": "={{ $json.offer_structure }}"
+            },
+            {
+              "name": "proof_points",
+              "type": "string",
+              "value": "={{ $json.proof_points }}"
+            },
+            {
+              "name": "constraints",
+              "type": "string",
+              "value": "={{ $json.constraints }}"
+            },
+            {
+              "name": "brief_status",
+              "type": "string",
+              "value": "={{ $json.brief_status }}"
+            },
+            {
+              "name": "copy_status",
+              "type": "string",
+              "value": "={{ $json.copy_status }}"
+            },
+            {
+              "name": "locked",
+              "type": "string",
+              "value": "={{ $json.locked }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Agent3 Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1728,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://models.github.ai/inference/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You are a senior ecommerce email copywriter. Return strict JSON only.\" },\n    { \"role\": \"user\", \"content\": \"Write conversion-focused email copy from this brief: \" + JSON.stringify($json) + \"\\nReturn JSON: {\\\"subject_line\\\":\\\"...\\\",\\\"preview_text\\\":\\\"...\\\",\\\"body_opening\\\":\\\"...\\\",\\\"body_main\\\":\\\"...\\\",\\\"body_close\\\":\\\"...\\\",\\\"cta\\\":\\\"...\\\"}\" }\n  ],\n  \"model\": \"meta/Llama-3.3-70B-Instruct\",\n  \"temperature\": 0.25,\n  \"max_tokens\": 900,\n  \"top_p\": 0.9\n} }}",
+        "options": {
+          "timeout": 120000,
+          "batchSize": 1,
+          "batchInterval": 2500,
+          "ignoreResponseCode": true
+        }
+      },
+      "name": "LLM Agent3 Copy",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1504,
+        432
+      ],
+      "onError": "continueRegularOutput",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const extractRaw = (j) => j.text || j.response || j.output || j.answer || j.completion || j.data?.text || j.data?.output || j.message?.content || j.output_text || j.choices?.[0]?.message?.content || j.body?.choices?.[0]?.message?.content || j.data?.[0]?.message?.content || '';\nconst parseJson = (raw) => {\n  const t = String(raw || '').trim();\n  if (!t) return null;\n  try { return JSON.parse(t); } catch (e) {}\n  const m = t.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }\n  return null;\n};\n\nconst ctx = $('Map Agent3 Context').item.json;\nconst parsed = parseJson(extractRaw($json)) || {};\nconst apiError = $json?.error?.message || $json?.message || $json?.body?.error?.message || '';\nreturn {\n  json: {\n    email_id: ctx.email_id || '',\n    client_id: ctx.client_id || '',\n    month: ctx.month || '',\n    created_at: ctx.created_at || '',\n    updated_at: new Date().toISOString(),\n    send_date: ctx.send_date || '',\n    campaign_type: ctx.campaign_type || '',\n    campaign_angle: ctx.campaign_angle || '',\n    promotion: ctx.promotion || '',\n    calendar_status: ctx.calendar_status || 'generated',\n    objective: ctx.objective || '',\n    target_segment: ctx.target_segment || '',\n    key_message: ctx.key_message || '',\n    offer_structure: ctx.offer_structure || '',\n    proof_points: ctx.proof_points || '',\n    constraints: ctx.constraints || '',\n    brief_status: ctx.brief_status || 'approved',\n    subject_line: parsed.subject_line || ('New this month: ' + (ctx.promotion || 'exclusive value for you')),\n    preview_text: parsed.preview_text || 'Built to help you get results faster.',\n    body_opening: parsed.body_opening || 'Hi there,',\n    body_main: parsed.body_main || ('Here is your ' + (ctx.campaign_type || 'newsletter') + ' update focused on ' + (ctx.campaign_angle || 'high-impact actions') + '. ' + (ctx.offer_structure || '')),\n    body_close: parsed.body_close || 'If this is relevant, we would love your feedback.',\n    cta: parsed.cta || 'Explore now',\n    copy_status: 'generated',\n    regen_section: '',\n    regen_status: '',\n    execution_status: apiError ? 'failed' : 'idle',\n    error_message: apiError,\n    locked: ctx.locked || 'FALSE'\n  }\n};"
+      },
+      "name": "Parse Agent3 Copy",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1280,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append Copy Snapshot",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.email_id }}"
+            },
+            {
+              "name": "agent_type",
+              "type": "string",
+              "value": "agent_3_copy"
+            },
+            {
+              "name": "node_name",
+              "type": "string",
+              "value": "Append Copy Snapshot"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Copy generated and appended"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Agent3 Log Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -848,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "LOGS",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append LOGS Agent3",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -624,
+        432
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "name": "Read CONTENT For Regen",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2160,
+        848
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.regen_status }}",
+              "operation": "equal",
+              "value2": "requested"
+            },
+            {
+              "value1": "={{ $json.locked }}",
+              "operation": "equal",
+              "value2": "FALSE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "If Regen Ready",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1936,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.email_id }}"
+            },
+            {
+              "name": "client_id",
+              "type": "string",
+              "value": "={{ $json.client_id }}"
+            },
+            {
+              "name": "month",
+              "type": "string",
+              "value": "={{ $json.month }}"
+            },
+            {
+              "name": "created_at",
+              "type": "string",
+              "value": "={{ $json.created_at }}"
+            },
+            {
+              "name": "updated_at",
+              "type": "string",
+              "value": "={{ $json.updated_at }}"
+            },
+            {
+              "name": "send_date",
+              "type": "string",
+              "value": "={{ $json.send_date }}"
+            },
+            {
+              "name": "campaign_type",
+              "type": "string",
+              "value": "={{ $json.campaign_type }}"
+            },
+            {
+              "name": "campaign_angle",
+              "type": "string",
+              "value": "={{ $json.campaign_angle }}"
+            },
+            {
+              "name": "promotion",
+              "type": "string",
+              "value": "={{ $json.promotion }}"
+            },
+            {
+              "name": "calendar_status",
+              "type": "string",
+              "value": "={{ $json.calendar_status }}"
+            },
+            {
+              "name": "objective",
+              "type": "string",
+              "value": "={{ $json.objective }}"
+            },
+            {
+              "name": "target_segment",
+              "type": "string",
+              "value": "={{ $json.target_segment }}"
+            },
+            {
+              "name": "key_message",
+              "type": "string",
+              "value": "={{ $json.key_message }}"
+            },
+            {
+              "name": "offer_structure",
+              "type": "string",
+              "value": "={{ $json.offer_structure }}"
+            },
+            {
+              "name": "proof_points",
+              "type": "string",
+              "value": "={{ $json.proof_points }}"
+            },
+            {
+              "name": "constraints",
+              "type": "string",
+              "value": "={{ $json.constraints }}"
+            },
+            {
+              "name": "brief_status",
+              "type": "string",
+              "value": "={{ $json.brief_status }}"
+            },
+            {
+              "name": "subject_line",
+              "type": "string",
+              "value": "={{ $json.subject_line }}"
+            },
+            {
+              "name": "preview_text",
+              "type": "string",
+              "value": "={{ $json.preview_text }}"
+            },
+            {
+              "name": "body_opening",
+              "type": "string",
+              "value": "={{ $json.body_opening }}"
+            },
+            {
+              "name": "body_main",
+              "type": "string",
+              "value": "={{ $json.body_main }}"
+            },
+            {
+              "name": "body_close",
+              "type": "string",
+              "value": "={{ $json.body_close }}"
+            },
+            {
+              "name": "cta",
+              "type": "string",
+              "value": "={{ $json.cta }}"
+            },
+            {
+              "name": "copy_status",
+              "type": "string",
+              "value": "={{ $json.copy_status }}"
+            },
+            {
+              "name": "regen_section",
+              "type": "string",
+              "value": "={{ $json.regen_section }}"
+            },
+            {
+              "name": "regen_status",
+              "type": "string",
+              "value": "running"
+            },
+            {
+              "name": "locked",
+              "type": "string",
+              "value": "={{ $json.locked }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Regen Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1728,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://models.github.ai/inference/chat/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer TOKEN"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  \"messages\": [\n    { \"role\": \"system\", \"content\": \"You rewrite one selected email section while preserving style and intent. Return strict JSON only.\" },\n    { \"role\": \"user\", \"content\": \"Input row: \" + JSON.stringify($json) + \"\\nRewrite only the section named in regen_section and return JSON with exactly one key, e.g. {\\\"subject_line\\\":\\\"...\\\"}.\" }\n  ],\n  \"model\": \"meta/Llama-3.3-70B-Instruct\",\n  \"temperature\": 0.25,\n  \"max_tokens\": 900,\n  \"top_p\": 0.9\n} }}",
+        "options": {
+          "timeout": 120000,
+          "batchSize": 1,
+          "batchInterval": 2500,
+          "ignoreResponseCode": true
+        }
+      },
+      "name": "LLM Regen Section",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -1504,
+        848
+      ],
+      "onError": "continueRegularOutput",
+      "continueOnFail": true
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const extractRaw = (j) => j.text || j.response || j.output || j.answer || j.completion || j.data?.text || j.data?.output || j.message?.content || j.output_text || j.choices?.[0]?.message?.content || j.body?.choices?.[0]?.message?.content || j.data?.[0]?.message?.content || '';\nconst parseJson = (raw) => {\n  const t = String(raw || '').trim();\n  if (!t) return null;\n  try { return JSON.parse(t); } catch (e) {}\n  const m = t.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { return JSON.parse(m[0]); } catch (e) {} }\n  return null;\n};\n\nconst ctx = $('Map Regen Context').item.json;\nconst parsed = parseJson(extractRaw($json)) || {};\nconst apiError = $json?.error?.message || $json?.message || $json?.body?.error?.message || '';\nconst section = ctx.regen_section || '';\nconst next = {\n  subject_line: ctx.subject_line || '',\n  preview_text: ctx.preview_text || '',\n  body_opening: ctx.body_opening || '',\n  body_main: ctx.body_main || '',\n  body_close: ctx.body_close || '',\n  cta: ctx.cta || ''\n};\nif (section && typeof parsed[section] === 'string') next[section] = parsed[section];\nreturn {\n  json: {\n    email_id: ctx.email_id || '',\n    client_id: ctx.client_id || '',\n    month: ctx.month || '',\n    created_at: ctx.created_at || '',\n    updated_at: new Date().toISOString(),\n    send_date: ctx.send_date || '',\n    campaign_type: ctx.campaign_type || '',\n    campaign_angle: ctx.campaign_angle || '',\n    promotion: ctx.promotion || '',\n    calendar_status: ctx.calendar_status || 'generated',\n    objective: ctx.objective || '',\n    target_segment: ctx.target_segment || '',\n    key_message: ctx.key_message || '',\n    offer_structure: ctx.offer_structure || '',\n    proof_points: ctx.proof_points || '',\n    constraints: ctx.constraints || '',\n    brief_status: ctx.brief_status || 'approved',\n    subject_line: next.subject_line,\n    preview_text: next.preview_text,\n    body_opening: next.body_opening,\n    body_main: next.body_main,\n    body_close: next.body_close,\n    cta: next.cta,\n    copy_status: ctx.copy_status || 'generated',\n    regen_section: section,\n    regen_status: 'completed',\n    execution_status: apiError ? 'failed' : 'idle',\n    error_message: apiError,\n    locked: ctx.locked || 'FALSE'\n  }\n};"
+      },
+      "name": "Parse Regen Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1280,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CONTENT_CALENDAR",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append Regen Snapshot",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1056,
+        848
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.email_id }}"
+            },
+            {
+              "name": "agent_type",
+              "type": "string",
+              "value": "regen_agent"
+            },
+            {
+              "name": "node_name",
+              "type": "string",
+              "value": "Append Regen Snapshot"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "value": "success"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "Section regenerated and appended"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Regen Log Success",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -848,
+        848
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "LOGS",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append LOGS Regen",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -624,
+        848
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2160,
+        1264
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "manual",
+        "duplicateItem": false,
+        "includeOtherFields": false,
+        "assignments": {
+          "assignments": [
+            {
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "name": "email_id",
+              "type": "string",
+              "value": "={{ $json.execution?.id || '' }}"
+            },
+            {
+              "name": "agent_type",
+              "type": "string",
+              "value": "system_error"
+            },
+            {
+              "name": "node_name",
+              "type": "string",
+              "value": "={{ $json.execution?.lastNodeExecuted || 'unknown' }}"
+            },
+            {
+              "name": "status",
+              "type": "string",
+              "value": "failed"
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "value": "={{ $json.execution?.error?.message || 'Unhandled error' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Map Error Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1936,
+        1264
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec",
+          "mode": "list",
+          "cachedResultName": "Pro",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1a-0R_j1YYTIaob5nqavGxsMoJ5ee-EgntUWr-G5Khec/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "LOGS",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "name": "Append LOGS Error",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1728,
+        1264
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CNLavzV8rZPPc9vz",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "id": "9a3127df-77fe-478c-b910-4569ef80da98",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -2736,
+        -256
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all();\nconst hit = rows.find((i) => String(i.json.action || '').toLowerCase() === 'generate_calendar' && String(i.json.status || '').toLowerCase() === 'pending');\nreturn hit ? [hit] : [];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Select Agent1 Candidate",
+      "position": [
+        -2140,
+        -416
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all();\nconst unlocked = (v) => String(v).toLowerCase() !== 'true';\nconst hit = rows.find((i) => String(i.json.brief_status || '').toLowerCase() === 'pending' && String(i.json.calendar_status || '').toLowerCase() === 'generated' && unlocked(i.json.locked));\nreturn hit ? [hit] : [];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Select Agent2 Candidate",
+      "position": [
+        -2140,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all();\nconst unlocked = (v) => String(v).toLowerCase() !== 'true';\nconst hit = rows.find((i) => String(i.json.brief_status || '').toLowerCase() === 'approved' && String(i.json.copy_status || '').toLowerCase() === 'pending' && unlocked(i.json.locked));\nreturn hit ? [hit] : [];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Select Agent3 Candidate",
+      "position": [
+        -2140,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const rows = $input.all();\nconst unlocked = (v) => String(v).toLowerCase() !== 'true';\nconst hit = rows.find((i) => String(i.json.regen_status || '').toLowerCase() === 'requested' && unlocked(i.json.locked));\nreturn hit ? [hit] : [];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "name": "Select Regen Candidate",
+      "position": [
+        -2140,
+        848
+      ]
+    },
+    {
+      "name": "Note - Trigger & Scope",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2480,
+        -840
+      ],
+      "parameters": {
+        "content": "## Trigger & Scope\n- Poll CONTROL_PANEL hourly.\n- Only process one `generate_calendar + pending` row per run to avoid rate-limit bursts.\n- This keeps sheet writes useful and avoids overload.",
+        "height": 190,
+        "width": 360,
+        "color": 6
+      }
+    },
+    {
+      "name": "Note - Agent1 Calendar",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1880,
+        -840
+      ],
+      "parameters": {
+        "content": "## Agent 1: Calendar Generation\n- Generate 4 campaigns for selected client/month.\n- Parse strict JSON and normalize to CONTENT_CALENDAR schema.\n- Fallback creates deterministic monthly dates if model fails.",
+        "height": 190,
+        "width": 360,
+        "color": 6
+      }
+    },
+    {
+      "name": "Note - Agent2 Brief",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1880,
+        -200
+      ],
+      "parameters": {
+        "content": "## Agent 2: Brief Generation\n- Run only for one row where `brief_status=pending`.\n- Build structured brief fields only.\n- Capture API errors into `error_message` but keep pipeline stable.",
+        "height": 190,
+        "width": 360,
+        "color": 6
+      }
+    },
+    {
+      "name": "Note - Agent3 Copy",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1880,
+        240
+      ],
+      "parameters": {
+        "content": "## Agent 3: Copy Generation\n- Run only for one approved pending-copy row.\n- Generate subject/preview/body/cta in strict JSON.\n- Fallback guarantees non-empty usable copy.",
+        "height": 190,
+        "width": 360,
+        "color": 6
+      }
+    },
+    {
+      "name": "Note - Regen",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1880,
+        680
+      ],
+      "parameters": {
+        "content": "## Regeneration\n- Run only when `regen_status=requested` and unlocked.\n- Rewrite only selected section.\n- Preserve non-target sections exactly.",
+        "height": 190,
+        "width": 360,
+        "color": 6
+      }
+    },
+    {
+      "name": "Note - Logging",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -840
+      ],
+      "parameters": {
+        "content": "## Logging & Control Status\n- Append operational events to LOGS.\n- Append running/completed snapshots in CONTROL_PANEL.\n- This keeps traceability while limiting item volume.",
+        "height": 190,
+        "width": 360,
+        "color": 6
+      }
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read CONTROL_PANEL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read CONTENT For Brief",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read CONTENT For Copy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read CONTENT For Regen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CONTROL_PANEL": {
+      "main": [
+        [
+          {
+            "node": "Select Agent1 Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Agent1 Ready": {
+      "main": [
+        [
+          {
+            "node": "Map Agent1 Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Map Agent1 Context": {
+      "main": [
+        [
+          {
+            "node": "LLM Agent1 Calendar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Map CONTROL Running",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map CONTROL Running": {
+      "main": [
+        [
+          {
+            "node": "Append CONTROL Running",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Agent1 Calendar": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent1 Calendar",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Map CONTROL Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map CONTROL Completed": {
+      "main": [
+        [
+          {
+            "node": "Append CONTROL Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent1 Calendar": {
+      "main": [
+        [
+          {
+            "node": "Map Calendar Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Calendar Row": {
+      "main": [
+        [
+          {
+            "node": "Append Calendar Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Calendar Rows": {
+      "main": [
+        [
+          {
+            "node": "Map Agent1 Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Agent1 Log Success": {
+      "main": [
+        [
+          {
+            "node": "Append LOGS Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CONTENT For Brief": {
+      "main": [
+        [
+          {
+            "node": "Select Agent2 Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Agent2 Ready": {
+      "main": [
+        [
+          {
+            "node": "Map Agent2 Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Map Agent2 Context": {
+      "main": [
+        [
+          {
+            "node": "LLM Agent2 Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Agent2 Brief": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent2 Brief",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent2 Brief": {
+      "main": [
+        [
+          {
+            "node": "Append Brief Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Brief Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Map Agent2 Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Agent2 Log Success": {
+      "main": [
+        [
+          {
+            "node": "Append LOGS Agent2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CONTENT For Copy": {
+      "main": [
+        [
+          {
+            "node": "Select Agent3 Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Agent3 Ready": {
+      "main": [
+        [
+          {
+            "node": "Map Agent3 Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Map Agent3 Context": {
+      "main": [
+        [
+          {
+            "node": "LLM Agent3 Copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Agent3 Copy": {
+      "main": [
+        [
+          {
+            "node": "Parse Agent3 Copy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Agent3 Copy": {
+      "main": [
+        [
+          {
+            "node": "Append Copy Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Copy Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Map Agent3 Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Agent3 Log Success": {
+      "main": [
+        [
+          {
+            "node": "Append LOGS Agent3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read CONTENT For Regen": {
+      "main": [
+        [
+          {
+            "node": "Select Regen Candidate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Regen Ready": {
+      "main": [
+        [
+          {
+            "node": "Map Regen Context",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Map Regen Context": {
+      "main": [
+        [
+          {
+            "node": "LLM Regen Section",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Regen Section": {
+      "main": [
+        [
+          {
+            "node": "Parse Regen Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Regen Output": {
+      "main": [
+        [
+          {
+            "node": "Append Regen Snapshot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Regen Snapshot": {
+      "main": [
+        [
+          {
+            "node": "Map Regen Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Regen Log Success": {
+      "main": [
+        [
+          {
+            "node": "Append LOGS Regen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Map Error Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Error Log": {
+      "main": [
+        [
+          {
+            "node": "Append LOGS Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read CONTROL_PANEL",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read CONTENT For Brief",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read CONTENT For Copy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read CONTENT For Regen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Agent1 Candidate": {
+      "main": [
+        [
+          {
+            "node": "If Agent1 Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Agent2 Candidate": {
+      "main": [
+        [
+          {
+            "node": "If Agent2 Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Agent3 Candidate": {
+      "main": [
+        [
+          {
+            "node": "If Agent3 Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Select Regen Candidate": {
+      "main": [
+        [
+          {
+            "node": "If Regen Ready",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "tags": [],
+  "active": false,
+  "isArchived": false
+}
